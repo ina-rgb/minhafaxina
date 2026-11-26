@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2c6e57">
-<title>Minha Faxina</title>
+<title>Secretaria do Lar</title>
 <meta name="description" content="Agenda, casas e preferências das clientes da diarista, num só lugar.">
-<meta property="og:title" content="Minha Faxina">
+<meta property="og:title" content="Secretaria do Lar — da faxina à organização">
 <meta property="og:description" content="Agenda, casas e preferências das clientes, num só lugar. 💚">
 <meta property="og:image" content="https://ina-rgb.github.io/minhafaxina/og.jpg">
 <meta property="og:url" content="https://ina-rgb.github.io/minhafaxina/">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Minha Faxina">
+<meta name="apple-mobile-web-app-title" content="Secretaria do Lar">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap">
 <style>
@@ -367,7 +367,7 @@ function clientForm(pro){
 const DEMO=H==='demo-plus'?'Plus':H==='demo-basico'?'Básico':null;
 const KEY=DEMO?'mf-demo-'+DEMO:'minhafaxina-v1';
 const LIMIT_BASICO=3;
-const TRIAL_END='2026-11-25';
+const TRIAL_END='2026-12-31';
 const daysLeft=()=>Math.round((parse(TRIAL_END)-parse(today()))/864e5);
 const LOCKED=()=>!DEMO&&today()>TRIAL_END&&!S.unlocked;
 const DEF_TPL={
@@ -379,7 +379,7 @@ const DEF_TPL={
  politica:"Combinados de agenda 💚\n• Cancelando com 24h de antecedência, eu reponho a faxina em outro dia.\n• Cancelamento no mesmo dia conta como faxina feita.\n• Se eu precisar faltar, aviso o quanto antes e reponho sem custo.\n{profissional}"};
 const CAD_MSG="Oi! Para eu te cadastrar, copie esta mensagem, complete depois dos dois pontos e me mande de volta 😊\n\nNome: \nWhatsApp: \nEndereço: \nBairro: \nDias da semana: \nPeríodo (manhã, tarde, noite ou dia todo): \nFrequência (toda semana, a cada 15 dias ou 1x por mês): ";
 const TPL_NAMES={boas:'Boas-vindas e preferências',confirma:'Confirmar faxina de amanhã',problema:'Encontrei um problema',relatorio:'Relatório da visita',cobranca:'Cobrança do mês',politica:'Combinados de agenda (cancelamento)'};
-const initial=()=>({name:'Minha Faxina',color:'#2c6e57',logo:'',cover:'',plan:'Plus',selo:false,pro:{name:'',phone:''},
+const initial=()=>({name:'Secretaria do Lar',color:'#2c6e57',logo:'',cover:'',plan:'Plus',selo:false,pro:{name:'',phone:''},
  services:[{id:'completa',name:'Faxina completa',price:180},{id:'leve',name:'Faxina leve / manutenção',price:140},{id:'pesada',name:'Faxina pesada / pós-obra',price:300},{id:'roupa',name:'Passar roupa',price:80}],
  packs:[{id:'p1',name:'Quinzenal',visits:2,price:0},{id:'p2',name:'Semanal',visits:4,price:0},{id:'p3',name:'2x por semana',visits:8,price:0},{id:'p4',name:'3x por semana',visits:13,price:0},{id:'p5',name:'Combo faxina + passar roupa',visits:4,price:0},{id:'p6',name:'Avulsa / faxina pesada',visits:1,price:0}],
  houses:[],ov:{},extras:[],payments:[],tpl:{},lastBackup:''});
@@ -393,10 +393,15 @@ function demo(plan){const d=initial();d.plan=plan;d.pro={name:'Maria',phone:'479
  d.payments.push({id:'pg1',house:'h1',month:m,value:900,date:t,method:'Pix'});return d}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||(DEMO?demo(DEMO):initial())}catch(e){S=DEMO?demo(DEMO):initial()}
 if(DEMO)S.plan=DEMO;
+if(S.name==='Minha Faxina')S.name='Secretaria do Lar';
 ['ov','extras','payments','houses','tpl'].forEach(k=>{if(!S[k])S[k]=k==='ov'||k==='tpl'?{}:[]});
 let storageOk=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false;$('#storageWarn').hidden=false}}
 const PLUS=()=>S.plan==='Plus';
+const bkDays=()=>S.lastBackupAt?Math.round((parse(today())-parse(S.lastBackupAt))/864e5):null;
+const bkCard=()=>{if(DEMO)return '';const d=bkDays();const late=d===null||d>=7;
+ return late?`<div class="card" style="border:2px solid var(--bad)"><h3>💾 Cópia de segurança</h3><p class="small">${d===null?'Você ainda <b>não fez nenhuma cópia</b>. Se o celular quebrar ou for trocado, perde tudo.':'Sua última cópia foi há <b>'+d+' dias</b>. Faça uma nova agora.'}</p><button class="full" data-a="saveFile">💾 Fazer cópia agora</button><p class="small muted">Leva 10 segundos: toque, escolha o WhatsApp e mande para você mesma.</p></div>`
+ :`<div class="card"><p class="small" style="margin:0 0 8px">✅ Cópia de segurança em dia (${d===0?'feita hoje':d===1?'feita ontem':'há '+d+' dias'}).</p><button class="white full" data-a="saveFile">💾 Fazer cópia agora</button></div>`};
 let finFilter='todas';let page='home',param=null,agDate=today(),finMonth=ymOf(today()),formStep=null;
 
 function feedback(t,err){const f=$('#feedback');f.textContent=t;f.className=err?'erro':'';f.style.display='block';clearTimeout(feedback.t);feedback.t=setTimeout(()=>f.style.display='none',2600)}
@@ -448,8 +453,9 @@ home(){const t=today();const vs=visitsOn(t);const tm=visitsOn(addDays(t,1)).filt
  return `<p class="welcome">${hi}${S.pro.name?', '+esc(S.pro.name.split(' ')[0]):''}! Vamos deixar as casas em ordem e brilhando! ✨</p>
  ${S.cover?`<img class="cover" src="${S.cover}" alt="Foto de capa">`:ART(true)}
  <div class="shortcuts"><button data-a="go" data-p="houseForm"><span class="scIcon">🏠</span>Nova<br>casa</button><button data-a="go" data-p="agenda"><span class="scIcon">📅</span>Agenda</button><button data-a="go" data-p="link"><span class="scIcon">📝</span>Pedir<br>preferências</button><button data-a="go" data-p="fin"><span class="scIcon">💰</span>Receber</button></div>
+ ${bkDays()===null||bkDays()>=7?bkCard():''}
  <div class="card"><h3>Hoje · ${esc(fmtD(t))}</h3>${vs.length?vs.map(visitCard).join(''):'<p class="muted small">Nenhuma faxina hoje.</p>'}</div>
- <div class="card"><h3>Amanhã</h3>${tm.length?tm.map(v=>`<p style="margin:4px 0">• <b>${esc(house(v.house).cliente)}</b> <span class="muted small">— ${esc(PER[v.per].toLowerCase())}</span></p>`).join(''):'<p class="muted small">Nada marcado.</p>'}<button class="light full" data-a="go" data-p="agenda" data-x="${addDays(t,1)}">Ver agenda</button></div>
+ <div class="card"><h3>Amanhã</h3>${tm.length?tm.map(v=>`<p style="margin:4px 0">• <b>${esc(house(v.house).cliente)}</b> <span class="muted small">— ${esc(PER[v.per].toLowerCase())}</span></p>`).join(''):'<p class="muted small">Nada marcado.</p>'}<button class="light full" data-a="go" data-p="agenda" data-x="${addDays(t,1)}">Ver agenda</button></div>${bkDays()!==null&&bkDays()<7?bkCard():''}
  ${!S.houses.length?`<div class="tip"><b>Comece por aqui:</b><br>1. Toque em <b>Nova casa</b> e marque os dias fixos.<br>2. Em <b>Pedir preferências</b>, crie seu link e mande para a cliente.<br>3. Quando a resposta chegar no WhatsApp, cole na ficha da casa.</div>`:''}`},
 
 houses(){const ym=ymOf(today());const can=PLUS()||S.houses.length<LIMIT_BASICO;
@@ -558,8 +564,9 @@ settings(){const SW=[['#2c6e57','Verde'],['#5f8f4a','Verde-folha'],['#3f6e9e','A
 
 backup(){return `<button class="white mini" data-a="go" data-p="more">‹ Voltar</button><h2>Cópia de segurança</h2>
  <div class="card"><p class="small">Seus dados ficam <b>só neste celular</b>. Faça uma cópia toda semana e guarde no seu WhatsApp (mande para você mesma).</p>${S.lastBackup?`<p class="small muted">Última cópia: ${esc(S.lastBackup)}</p>`:'<p class="small" style="color:var(--bad)">Você ainda não fez nenhuma cópia.</p>'}
- <button class="full" data-a="copy" data-t="backup">1. Copiar minha cópia</button><p class="small muted">2. Abra o WhatsApp, entre na conversa com você mesma e cole.</p></div>
- <div class="card"><h3>Restaurar uma cópia</h3><p class="small muted">Use se trocar de celular ou se o app abrir vazio. Isso substitui tudo o que está aqui agora.</p><textarea id="restoreBox" placeholder="Cole aqui a cópia" aria-label="Cópia para restaurar"></textarea><button class="light full" data-a="restore">Restaurar</button></div>`}
+ <button class="full" data-a="saveFile">💾 Fazer cópia agora</button><p class="small muted">Toque no botão, escolha o <b>WhatsApp</b> e mande para você mesma (ou guarde em Arquivos). Pronto!</p>
+ <details><summary class="small muted">Não funcionou? Outro jeito</summary><button class="light full" data-a="copy" data-t="backup">Copiar a cópia em texto</button><p class="small muted">Depois abra o WhatsApp, entre na conversa com você mesma e cole.</p></details></div>
+ <div class="card"><h3>Restaurar uma cópia</h3><p class="small muted">Use se trocar de celular ou se o app abrir vazio. Isso substitui tudo o que está aqui agora.</p><label class="fileBtn">📂 Escolher o arquivo da cópia<input id="restoreFile" type="file" accept=".txt,text/plain" hidden></label><p class="small muted">Ou cole o texto da cópia aqui:</p><textarea id="restoreBox" placeholder="Cole aqui a cópia" aria-label="Cópia para restaurar"></textarea><button class="light full" data-a="restore">Restaurar</button></div>`}
 };
 
 function checklist(h){const a=h.prefs||{};const items=[];const add=(t,id)=>items.push({t,id});
@@ -585,12 +592,12 @@ function fillTpl(k,h,extra){let t=S.tpl[k]||DEF_TPL[k];const m=Object.assign({cl
 
 /* ---------- topo e menu ---------- */
 function render(){document.documentElement.style.setProperty('--c',S.color||'#2c6e57');document.querySelector('meta[name=theme-color]').setAttribute('content',S.color);
- $('#notice').textContent=DEMO?'Demonstração com dados de exemplo · Plano '+DEMO:S.unlocked?'Salve sua cópia toda semana':LOCKED()?'Período de teste encerrado':'Teste gratuito até 25/11/2026 · '+(daysLeft()===0?'último dia':daysLeft()===1?'falta 1 dia':'faltam '+daysLeft()+' dias');
- $('#header').innerHTML=`<div class="brandIcon">${S.logo?`<img src="${S.logo}" alt="Logo">`:ART()}</div><div><small>Faxina com cuidado</small><h1>${esc(S.name)}</h1><div class="badges"><button class="hbadge" id="planBadge" aria-label="Plano ${esc(S.plan)}">Plano ${esc(S.plan)}</button>${PLUS()&&S.selo?'<span class="hbadge">✓ Profissional formada</span>':''}</div></div>`;
+ $('#notice').textContent=DEMO?'Demonstração com dados de exemplo · Plano '+DEMO:S.unlocked?'Salve sua cópia toda semana':LOCKED()?'Período de teste encerrado':'Teste gratuito até 31/12/2026 · '+(daysLeft()===0?'último dia':daysLeft()===1?'falta 1 dia':'faltam '+daysLeft()+' dias');
+ $('#header').innerHTML=`<div class="brandIcon">${S.logo?`<img src="${S.logo}" alt="Logo">`:ART()}</div><div><small>da faxina à organização</small><h1>${esc(S.name)}</h1><div class="badges"><button class="hbadge" id="planBadge" aria-label="Plano ${esc(S.plan)}">Plano ${esc(S.plan)}</button>${PLUS()&&S.selo?'<span class="hbadge">✓ Profissional formada</span>':''}</div></div>`;
  const tabs=[['home','Início','🏡'],['houses','Casas','🏠'],['agenda','Agenda','📅'],['fin',PLUS()?'Financeiro':'Recebidos','💰'],['more','Mais','☰']];
  const act=page==='ficha'||page==='houseForm'?'houses':['link','prices','tpls','policy','settings','backup'].includes(page)?'more':page;
  $('#nav').innerHTML=tabs.map(([k,v,i])=>`<button class="${act===k?'active':''}" data-a="go" data-p="${k}" ${act===k?'aria-current="page"':''}><span class="navIcon" aria-hidden="true">${i}</span>${v}</button>`).join('');
- if(LOCKED()){$('#nav').hidden=true;$('#screen').innerHTML=`<div class="card center"><div style="font-size:44px">⏳</div><h2>Seu período de teste terminou</h2><p>O teste gratuito do Minha Faxina foi até <b>25/11/2026</b>. Para continuar usando, fale com o suporte.</p><div class="tip">Seus dados continuam guardados neste celular. Antes de qualquer coisa, faça sua cópia de segurança:</div><button class="full" data-a="copy" data-t="backup">Copiar minha cópia de segurança</button><p class="small muted">Depois cole a cópia numa conversa com você mesma no WhatsApp.</p></div>`;return}
+ if(LOCKED()){$('#nav').hidden=true;$('#screen').innerHTML=`<div class="card center"><div style="font-size:44px">⏳</div><h2>Seu período de teste terminou</h2><p>O teste gratuito do Secretaria do Lar foi até <b>31/12/2026</b>. Para continuar usando, fale com o suporte.</p><div class="tip">Seus dados continuam guardados neste celular. Antes de qualquer coisa, faça sua cópia de segurança:</div><button class="full" data-a="saveFile">💾 Fazer minha cópia de segurança</button><p class="small muted">Escolha o WhatsApp e mande para você mesma.</p></div>`;return}
  $('#nav').hidden=false;
  $('#screen').innerHTML=(views[page]||views.home)();if(page==='houseForm')calcHouse();
  $('#footer').innerHTML='Seus dados ficam só neste aparelho. Toda semana: Mais → Cópia de segurança.<br><br>'+COPY;
@@ -636,8 +643,12 @@ const A={
  addPack:()=>{S.packs.push({id:uid(),name:'Novo pacote',visits:4,price:0});save();render()},
  delPack:d=>{S.packs=S.packs.filter(p=>p.id!==d.x);save();render()},
  tplReset:d=>{delete S.tpl[d.x];save();render();feedback('Modelo original de volta.')},
+ saveFile:async()=>{const t='MINHAFAXINA1:'+b64e(JSON.stringify(S));const nm='copia-secretaria-do-lar-'+today()+'.txt';
+  const mark=()=>{S.lastBackup=new Date().toLocaleString('pt-BR');S.lastBackupAt=today();save();render()};
+  try{const f=new File([t],nm,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cópia de segurança'});mark();feedback('Cópia feita ✓');return}}catch(e){if(e&&e.name==='AbortError'){feedback('Cópia não enviada. Tente de novo.',true);return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);mark();feedback('Cópia baixada ✓ Guarde no WhatsApp')}catch(e){A.copy({t:'backup'})}},
  copy:async d=>{let t='';if(d.t==='link')t=myLink();else if(d.t==='backup'){t='MINHAFAXINA1:'+b64e(JSON.stringify(S))}else if(d.t==='cad')t=CAD_MSG;else t=fillTpl(d.t,{cliente:''});
-  try{await navigator.clipboard.writeText(t);if(d.t==='backup'){S.lastBackup=new Date().toLocaleString('pt-BR');save();render()}feedback('Copiado ✓')}catch(e){openModal(`<h3>Copie o texto</h3><p class="small muted">Segure o texto abaixo e escolha Copiar.</p><textarea style="min-height:160px" readonly>${esc(t)}</textarea><button class="full" data-a="close">Fechar</button>`);if(d.t==='backup'){S.lastBackup=new Date().toLocaleString('pt-BR');save()}}},
+  try{await navigator.clipboard.writeText(t);if(d.t==='backup'){S.lastBackup=new Date().toLocaleString('pt-BR');S.lastBackupAt=today();save();render()}feedback('Copiado ✓')}catch(e){openModal(`<h3>Copie o texto</h3><p class="small muted">Segure o texto abaixo e escolha Copiar.</p><textarea style="min-height:160px" readonly>${esc(t)}</textarea><button class="full" data-a="close">Fechar</button>`);if(d.t==='backup'){S.lastBackup=new Date().toLocaleString('pt-BR');S.lastBackupAt=today();save()}}},
  restore:()=>{const v=($('#restoreBox').value||'').trim();const m=v.match(/MINHAFAXINA1:([A-Za-z0-9+/=]+)/);if(!m){feedback('Não reconheci essa cópia.',true);return}try{const o=JSON.parse(b64d(m[1]));if(!o||!Array.isArray(o.houses))throw 0;S=o;save();feedback('Cópia restaurada ✓');go('home')}catch(e){feedback('Cópia com defeito. Confira se copiou tudo.',true)}}
 };
 let taps=0,tapT;
@@ -656,6 +667,7 @@ function calcHouse(chg){const f=document.querySelector('form[data-f=house]');if(
  else t=pv?`Cobra <b>${money(pv)}</b> por faxina feita. O app soma sozinho no fim do mês.`:'Coloque o valor por visita.';
  if(box)box.innerHTML=t}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='restoreFile'){const f=t.files&&t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#restoreBox').value=String(r.result||'');if(confirm('Restaurar esta cópia? Isso substitui tudo o que está no app agora.'))A.restore()};r.readAsText(f);return}
  if(t.dataset&&t.dataset.one&&t.checked){document.querySelectorAll('input[name="'+t.name+'"]').forEach(x=>{if(x!==t)x.checked=false})}
  if(t.form&&t.form.dataset.f==='house'&&['pack','service','preco','mensal','cob'].includes(t.name))calcHouse(t.name);
  if(t.id==='logoFile'||t.id==='coverFile'){const f=t.files&&t.files[0];if(!f)return;loadImg(f,t.id==='logoFile'?256:900,url=>{S[t.id==='logoFile'?'logo':'cover']=url;save();render();feedback('Imagem salva.')})}});
@@ -702,7 +714,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.f)return;e
  else if(k==='svcNew'){S.services.push({id:uid(),name:F.name,price:num(F.price)});save();render()}
  else if(k==='pack'){const x=S.packs.find(s=>s.id===f.dataset.x);x.name=F.name;x.visits=parseInt(F.visits)||0;x.price=num(F.price);save();feedback('Pacote salvo ✓');render()}
  else if(k==='proName'){S.pro.name=(F.pname||'').trim();save();render();feedback('Nome salvo ✓')}
- else if(k==='name'){S.name=(F.name||'').trim()||'Minha Faxina';save();render();feedback('Nome salvo.')}
+ else if(k==='name'){S.name=(F.name||'').trim()||'Secretaria do Lar';save();render();feedback('Nome salvo.')}
 });
 save();render();
 })();
